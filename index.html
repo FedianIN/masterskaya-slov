@@ -14,12 +14,17 @@ h1,h2,h3 { font-family:var(--hand); margin:0; }
 h1 { font-size:1.4rem; } h2 { font-size:1.3rem; }
 nav { display:flex; flex-wrap:wrap; gap:8px; }
 button { font:inherit; color:var(--ink); background:#fff; border:2px solid var(--ink); border-radius:12px; padding:8px 14px; min-height:44px; cursor:pointer; }
-button:hover:enabled { background:#f1e8ff; }
 button:disabled { opacity:.55; cursor:default; }
 button:focus-visible { outline:3px solid var(--accent); outline-offset:2px; }
 button.on { background:var(--accent); color:#fff; }
 button.main { background:var(--accent); color:#fff; }
-button.main:hover:enabled { background:#6a3fc0; }
+@media (hover:hover) {
+  button:hover:enabled:not(.on):not(.main):not(.swatch) { background:#f1e8ff; }
+  button.main:hover:enabled { background:#6a3fc0; }
+  .art.paintable .part:not(.done):hover { fill:#d9c6ff; }
+}
+/* без увеличения по двойному касанию и без меню по долгому нажатию */
+button, .art, #sheet { touch-action:manipulation; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
 main { max-width:1100px; margin:0 auto; padding:18px; }
 .card { background:var(--paper); border:3px solid var(--ink); border-radius:18px; padding:16px; box-shadow:5px 6px 0 rgba(59,47,74,.22); }
 
@@ -29,25 +34,22 @@ main { max-width:1100px; margin:0 auto; padding:18px; }
 .easel b { font-family:var(--hand); }
 
 .topic { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:18px; align-items:start; }
-@media (max-width:760px) { .topic { grid-template-columns:1fr; } main { padding:10px; } }
 .art { width:100%; height:auto; display:block; background:#fff; }
 .art .part { fill:#fff; fill-rule:evenodd; stroke:#fff; stroke-width:1; }
 .art .lines { pointer-events:none; }
 .art.paintable .part:not(.done) { cursor:pointer; fill:#efe6ff; stroke:var(--accent); stroke-width:2; stroke-dasharray:6 4; }
-.art.paintable .part:not(.done):hover { fill:#d9c6ff; }
 .palette { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }
 .swatch { width:44px; height:44px; border-radius:50% 46% 52% 44%; padding:0; }
 .swatch.on { outline:4px solid var(--accent); outline-offset:2px; }
-button.swatch:hover:enabled { background:var(--c); }
 .swatch, .swatch.on { background:var(--c); }
 
 .word { font-size:1.7rem; margin:14px 0; font-family:var(--hand); }
 .gap { display:inline-block; min-width:.9em; border-bottom:3px solid var(--accent); text-align:center; }
 .options { display:flex; flex-wrap:wrap; gap:10px; margin:12px 0; }
 .sentence { display:flex; flex-wrap:wrap; align-items:center; row-gap:10px; font-size:1.35rem; margin:14px 0; }
-.slot { min-width:30px; padding:0; margin:0 2px; border:2px dashed #a99cc0; font-size:1.6rem; font-weight:700; }
+.slot { min-width:40px; padding:0; margin:0 2px; border:2px dashed #a99cc0; font-size:1.6rem; font-weight:700; }
 .letters { display:flex; flex-wrap:wrap; gap:4px; margin:14px 0; }
-.letters button { min-width:38px; padding:6px; font-size:1.5rem; border-radius:8px; }
+.letters button { min-width:44px; padding:6px; font-size:1.5rem; border-radius:8px; }
 .row { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; padding:8px 0; border-bottom:2px dashed #d8cbe8; }
 .row > span { font-weight:600; }
 .row div { display:flex; flex-wrap:wrap; gap:6px; }
@@ -66,7 +68,32 @@ button.swatch:hover:enabled { background:var(--c); }
 body.gallery h2 { color:#fff; }
 
 #sheet { width:min(100%,90vh); height:auto; margin:0 auto; display:block; background:#fff; border:3px solid var(--ink); border-radius:8px; touch-action:none; cursor:crosshair; }
-#toast { position:fixed; left:50%; bottom:20px; transform:translateX(-50%); max-width:90vw; background:var(--ink); color:#fff; padding:10px 18px; border-radius:12px; display:none; }
+#toast { position:fixed; left:5vw; right:5vw; width:fit-content; margin:0 auto; bottom:20px; background:var(--ink); color:#fff; padding:10px 18px; border-radius:12px; display:none; }
+
+/* телефон и планшет стоя: сначала задание, под ним картина */
+@media (max-width:760px) {
+  main { padding:10px; }
+  .topic { grid-template-columns:minmax(0,1fr); }
+  .topic > :last-child { order:-1; }
+}
+@media (max-width:560px) {
+  header { padding:8px 10px; gap:6px; }
+  h1 { font-size:1.15rem; }
+  nav { width:100%; flex-wrap:nowrap; gap:6px; }
+  nav button { flex:1 1 auto; padding:4px 6px; font-size:.9rem; line-height:1.2; }
+  .easels { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; }
+  .easel { padding:8px; font-size:.9rem; }
+  .card { padding:12px; }
+}
+/* телефон лёжа: картина и лист целиком помещаются по высоте */
+@media (orientation:landscape) and (max-height:500px) {
+  header { padding:6px 12px; }
+  .topic .art { max-height:calc(100vh - 24px); }
+  .studio { display:grid; grid-template-columns:auto minmax(0,1fr); column-gap:14px; align-content:start; align-items:start; }
+  .studio > * { grid-column:2; margin-top:0; }
+  .studio > h2 { display:none; }
+  .studio > #sheet { grid-column:1; grid-row:1 / span 5; width:min(55vw, calc((100vh - 110px) * 4 / 3)); }
+}
 </style>
 </head>
 <body>
@@ -598,7 +625,8 @@ if (typeof module !== 'undefined') module.exports = CORE;
         if (!CORE.paint(state, t.id, i, color)) return;
         save(); drawPicture();
         if (Object.keys(p.colors).length === CORE.PARTS) finished(state.brushes > before);
-        else { nextTask(); right.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+        else nextTask();
+        right.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       });
     }
 
@@ -750,7 +778,7 @@ if (typeof module !== 'undefined') module.exports = CORE;
   }
 
   function studio() {
-    var wrap = el('div', 'card');
+    var wrap = el('div', 'card studio');
     var info = el('p');
     var canvas = el('canvas'); canvas.id = 'sheet'; canvas.width = 800; canvas.height = 600;
     var ctx = canvas.getContext('2d');
@@ -784,7 +812,8 @@ if (typeof module !== 'undefined') module.exports = CORE;
 
     function point(e) {
       var r = canvas.getBoundingClientRect();
-      return { x: (e.clientX - r.left) * 800 / r.width, y: (e.clientY - r.top) * 600 / r.height };
+      return { x: (e.clientX - r.left - canvas.clientLeft) * 800 / canvas.clientWidth,
+        y: (e.clientY - r.top - canvas.clientTop) * 600 / canvas.clientHeight };
     }
     function stamp(a, b) {
       var br = BRUSHES[brush], name = br.name;
